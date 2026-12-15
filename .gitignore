@@ -1,0 +1,35 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Local secrets and runtime state
+.nexus_token
+.run/
+logs/
+
+# Local database and generated reports
+backend/data/*.db
+backend/data/*.db-shm
+backend/data/*.db-wal
+backend/data/*.log
+backend/data/*.pdf
+backend/data/*.json
+backend/data/pdf_headers
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/npm-install.log
+
+# Test and preview artifacts
+*.png
+!docs/*.png
+*.pdf
+
+# Editor and OS files
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
