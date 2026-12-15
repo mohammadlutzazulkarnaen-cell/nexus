@@ -6,8 +6,13 @@ __pycache__/
 
 # Local secrets and runtime state
 .nexus_token
+.nexus_access_key
+.nexus_public_url
 .run/
 logs/
+
+# Downloaded tunnel helper
+tools/
 
 # Local database and generated reports
 backend/data/*.db

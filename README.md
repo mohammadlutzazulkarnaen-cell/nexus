@@ -158,6 +158,24 @@ nexus/
 
 See [docs/SECURITY.md](docs/SECURITY.md) for details.
 
+## Share read-only through Cloudflare
+
+NEXUS reads real hardware, so the data must come from a running computer. A static cloud host cannot show it. Instead, share the running install through a Cloudflare Tunnel. Visitors read the data, but they cannot control the computer.
+
+1. Download `cloudflared-windows-amd64.exe` from the [Cloudflare releases page](https://github.com/cloudflare/cloudflared/releases) and save it as `tools\cloudflared.exe`.
+2. Run `scripts\share-public.ps1`. Stop a local-mode backend first.
+3. The script prints the public link and the access key. Send both to the people who may view NEXUS.
+
+How the public mode works:
+
+- The backend starts with `NEXUS_PUBLIC_MODE=1` and a shared `NEXUS_ACCESS_KEY` from `.nexus_access_key`.
+- Every `/api` call needs the key. The browser asks for it once and keeps it in local storage.
+- GET requests are allowed, so all readings and the PDF report work.
+- State-changing calls return 403. Control, launcher, settings, and data clearing are disabled.
+- The key is a random value in `.nexus_access_key`. It is not committed to Git.
+- Quick tunnels get a new random link on every start, and the link stops when `cloudflared` stops. For a stable address, create a named tunnel in your Cloudflare account with your own domain.
+- Stop the tunnel with `Get-Process cloudflared | Stop-Process`.
+
 ## What NEXUS cannot detect
 
 Windows does not expose every sensor on every computer. NEXUS shows the gap instead of guessing.

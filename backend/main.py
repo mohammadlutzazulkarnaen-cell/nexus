@@ -12,6 +12,8 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from api.routes import router
+import public_access
+from public_access import gate as public_gate, websocket_key_ok
 from config import AGENT_WS_URL, BACKEND_VERSION, DATA_DIR, DB_PATH, FRONTEND_DIST, HOST, PORT
 from database.db import Database
 from runtime import NexusRuntime
@@ -55,6 +57,11 @@ app.add_middleware(
 
 
 @app.middleware("http")
+async def public_access_gate(request, call_next):
+    return await public_gate(request, call_next)
+
+
+@app.middleware("http")
 async def security_headers(request, call_next):
     response = await call_next(request)
     response.headers["X-Content-Type-Options"] = "nosniff"
@@ -67,6 +74,9 @@ async def security_headers(request, call_next):
 
 @app.websocket("/ws")
 async def frontend_socket(websocket: WebSocket) -> None:
+    if not websocket_key_ok(websocket):
+        await websocket.close(code=1008)
+        return
     hub: FrontendHub = app.state.hub
     runtime: NexusRuntime = app.state.runtime
     await hub.connect(websocket)
@@ -86,6 +96,7 @@ async def frontend_socket(websocket: WebSocket) -> None:
 
 
 app.include_router(router)
+app.include_router(public_access.router)
 
 if (FRONTEND_DIST / "index.html").exists():
     assets_dir = FRONTEND_DIST / "assets"

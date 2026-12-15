@@ -7,12 +7,38 @@ export class ApiError extends Error {
   }
 }
 
+const KEY_STORAGE = 'nexus.accessKey';
+
+/** Shared access key for a public read-only NEXUS view. Empty when local. */
+export function getAccessKey(): string {
+  try {
+    return window.localStorage.getItem(KEY_STORAGE) || '';
+  } catch {
+    return '';
+  }
+}
+
+export function setAccessKey(key: string): void {
+  try {
+    if (key) window.localStorage.setItem(KEY_STORAGE, key);
+    else window.localStorage.removeItem(KEY_STORAGE);
+  } catch {
+    // Storage can be blocked; the key then lasts for this page only.
+  }
+}
+
+export function authHeaders(): Record<string, string> {
+  const key = getAccessKey();
+  return key ? { 'X-Nexus-Key': key } : {};
+}
+
 export async function api<T>(path: string, options: RequestInit = {}): Promise<T> {
   const hasBody = options.body !== undefined && options.body !== null;
   const response = await fetch(`/api${path}`, {
     ...options,
     headers: {
       ...(hasBody ? { 'Content-Type': 'application/json' } : {}),
+      ...authHeaders(),
       ...(options.headers || {}),
     },
   });
@@ -40,7 +66,7 @@ export function errorMessage(error: unknown): string {
 }
 
 export async function downloadReportPdf(): Promise<{ blob: Blob; filename: string }> {
-  const response = await fetch('/api/report/pdf');
+  const response = await fetch('/api/report/pdf', { headers: authHeaders() });
   if (!response.ok) {
     let message = `PDF export failed (${response.status})`;
     try {

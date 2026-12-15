@@ -1,5 +1,5 @@
-import { Component, lazy, Suspense, useEffect, type ReactNode } from 'react';
-import { RefreshCw, ShieldAlert } from 'lucide-react';
+import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
+import { ArrowRight, KeyRound, Lock, RefreshCw, ShieldAlert } from 'lucide-react';
 import Layout from './components/Layout';
 import Toasts from './components/Toasts';
 import { OfflineBanner, Skeleton } from './components/ui';
@@ -82,17 +82,70 @@ function PageContent({ page }: { page: PageId }) {
   }
 }
 
+function AccessGate() {
+  const submitAccessKey = useNexusStore((s) => s.submitAccessKey);
+  const [value, setValue] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  const submit = async () => {
+    if (!value.trim() || busy) return;
+    setBusy(true);
+    setFailed(false);
+    const ok = await submitAccessKey(value);
+    setBusy(false);
+    if (!ok) setFailed(true);
+  };
+
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-void px-4 py-10">
+      <div className="panel w-full max-w-md p-6 text-center">
+        <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl border border-cyan/25 bg-cyan/[0.07] text-cyan">
+          <KeyRound size={19} />
+        </div>
+        <div className="mt-4 font-mono text-[9.5px] uppercase tracking-[0.2em] text-cyan">Shared read-only view</div>
+        <h1 className="mt-2 font-display text-[21px] font-semibold text-ink">This NEXUS is shared</h1>
+        <p className="mt-2 text-[12.5px] leading-relaxed text-dim">
+          Enter the access key to view the hardware data. Control and settings are disabled for visitors.
+        </p>
+        <input
+          className="field mt-4 text-center font-mono tracking-[0.12em]"
+          type="password"
+          autoFocus
+          value={value}
+          maxLength={128}
+          placeholder="Access key"
+          onChange={(e) => setValue(e.target.value)}
+          onKeyDown={(e) => { if (e.key === 'Enter') void submit(); }}
+        />
+        {failed ? <p className="mt-2 text-[11.5px] text-crit">That access key was not accepted.</p> : null}
+        <button type="button" className="btn btn-primary mx-auto mt-3" onClick={() => void submit()} disabled={busy || !value.trim()}>
+          {busy ? 'Checking…' : 'Open NEXUS'} <ArrowRight size={14} />
+        </button>
+        <div className="mt-4 flex items-center justify-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-dim/45">
+          <Lock size={10} /> Read-only · no control access
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function App() {
   const page = useHashRoute();
   const ready = useNexusStore((s) => s.ready);
   const bootError = useNexusStore((s) => s.bootError);
+  const needKey = useNexusStore((s) => s.needKey);
+  const readOnly = useNexusStore((s) => s.readOnly);
   const bootstrap = useNexusStore((s) => s.bootstrap);
   const settings = useNexusStore((s) => s.settings);
 
   useEffect(() => {
     void bootstrap();
-    startSocket();
   }, [bootstrap]);
+
+  useEffect(() => {
+    if (ready && !needKey && !bootError) startSocket();
+  }, [ready, needKey, bootError]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -114,6 +167,10 @@ export default function App() {
         <div className="mt-1 h-px w-44 bg-gradient-to-r from-transparent via-accent/40 to-transparent" />
       </div>
     );
+  }
+
+  if (needKey) {
+    return <AccessGate />;
   }
 
   if (bootError) {
@@ -144,6 +201,12 @@ export default function App() {
     <>
       <Layout page={page}>
         <OfflineBanner compact className="mb-4" />
+        {readOnly ? (
+          <div className="panel mb-4 flex items-center gap-2 px-3 py-2 text-[11.5px] text-dim">
+            <Lock size={13} className="shrink-0 text-cyan" />
+            Public read-only view: data comes from a shared computer. Control, launcher, and settings are disabled.
+          </div>
+        ) : null}
         <PageErrorBoundary key={page}>
           <Suspense fallback={<PageFallback />}>
             <PageContent page={page} />

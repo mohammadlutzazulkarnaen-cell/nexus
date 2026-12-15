@@ -1,4 +1,5 @@
 import { useNexusStore } from '../stores/useNexusStore';
+import { getAccessKey } from './api';
 
 let socket: WebSocket | null = null;
 let reconnectTimer: number | null = null;
@@ -20,7 +21,8 @@ function connect() {
   const store = useNexusStore.getState();
   store.setWsStatus('connecting');
   const protocol = window.location.protocol === 'https:' ? 'wss' : 'ws';
-  const url = `${protocol}://${window.location.host}/ws`;
+  const key = getAccessKey();
+  const url = `${protocol}://${window.location.host}/ws${key ? `?key=${encodeURIComponent(key)}` : ''}`;
   let ws: WebSocket;
   try {
     ws = new WebSocket(url);
@@ -50,9 +52,10 @@ function connect() {
   ws.onerror = () => {
     try { ws.close(); } catch { /* ignore */ }
   };
-  ws.onclose = () => {
+  ws.onclose = (event) => {
     if (socket === ws) socket = null;
     useNexusStore.getState().setWsStatus('disconnected');
+    if (event.code === 1008) return; // Access key rejected; wait for the gate to unlock.
     scheduleReconnect();
   };
 }

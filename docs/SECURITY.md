@@ -10,6 +10,17 @@ NEXUS controls parts of Windows. It is built to keep that control narrow, local,
 - CORS allows only localhost origins.
 - No system control endpoint is exposed to the network.
 
+## Public read-only sharing (optional)
+
+NEXUS stays local by default. `scripts\share-public.ps1` starts the backend with `NEXUS_PUBLIC_MODE=1` and opens a Cloudflare Tunnel, so other people can view the readings.
+
+- A shared access key (`NEXUS_ACCESS_KEY`, stored in `.nexus_access_key`) is required on every `/api` call and on the `/ws` socket.
+- In public mode the gate accepts GET only. Control, launcher, settings, and data clearing return 403.
+- The key is compared with a constant-time check.
+- The tunnel is an outbound connection from this computer. No inbound port is opened on the router.
+- Anyone with both the link and the key can read the hardware readings and the report.
+- Close access by stopping the tunnel: `Get-Process cloudflared | Stop-Process`.
+
 ## Shared local token
 
 The backend and agent share a random token in `nexus/.nexus_token`.

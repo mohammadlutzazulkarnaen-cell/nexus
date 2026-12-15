@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { api, errorMessage } from '../services/api';
+import { ApiError, api, errorMessage, setAccessKey } from '../services/api';
 import type {
   AlertItem, AppItem, BackendStatus, ComponentKey, HistoryPoint, LogEntry, RecentItem, Settings, Shortcut, Toast, ToastKind,
 } from '../types';
@@ -22,6 +22,10 @@ export const DEFAULT_SETTINGS: Settings = {
 interface NexusState {
   ready: boolean;
   bootError: string | null;
+  needKey: boolean;
+  publicMode: boolean;
+  readOnly: boolean;
+  submitAccessKey: (key: string) => Promise<boolean>;
   wsStatus: 'connecting' | 'connected' | 'disconnected';
   status: BackendStatus;
   settings: Settings;
@@ -75,6 +79,9 @@ function browserNotify(kind: ToastKind, title: string, message: string, settings
 export const useNexusStore = create<NexusState>((set, get) => ({
   ready: false,
   bootError: null,
+  needKey: false,
+  publicMode: false,
+  readOnly: false,
   wsStatus: 'connecting',
   status: { agent_connected: false, agent_url: 'ws://127.0.0.1:8765/ws' },
   settings: { ...DEFAULT_SETTINGS },
@@ -97,12 +104,19 @@ export const useNexusStore = create<NexusState>((set, get) => ({
 
   bootstrap: async (silent = false) => {
     try {
+      const info = await api<{ public: boolean; read_only: boolean }>('/public-info');
+      set({ publicMode: !!info?.public, readOnly: !!info?.read_only });
+    } catch {
+      // Older backend without the public info endpoint: stay in local mode.
+    }
+    try {
       const data = await api<any>('/bootstrap');
       booted = true;
       set((state) => {
         const status = { ...state.status, ...(data.status || {}) };
         return {
           ready: true,
+          needKey: false,
           bootError: null,
           settings: { ...DEFAULT_SETTINGS, ...(data.settings || {}) },
           options: data.options || null,
@@ -119,6 +133,10 @@ export const useNexusStore = create<NexusState>((set, get) => ({
         };
       });
     } catch (error) {
+      if (error instanceof ApiError && error.status === 401) {
+        set({ ready: true, needKey: true, bootError: null });
+        return;
+      }
       const message = errorMessage(error);
       if (silent) {
         get().pushToast({ kind: 'error', title: 'Backend unavailable', message: 'NEXUS could not refresh data from the local backend.' });
@@ -126,6 +144,14 @@ export const useNexusStore = create<NexusState>((set, get) => ({
         set({ ready: true, bootError: message });
       }
     }
+  },
+
+  submitAccessKey: async (key) => {
+    setAccessKey(key.trim());
+    await get().bootstrap();
+    const state = get();
+    if (state.ready && !state.needKey && !state.bootError) return true;
+    return false;
   },
 
   applyMessage: (message: any) => {
