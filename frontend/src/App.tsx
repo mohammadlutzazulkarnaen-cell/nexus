@@ -7,6 +7,8 @@ import { useHashRoute } from './hooks/useHashRoute';
 import { startSocket } from './services/ws';
 import { useNexusStore } from './stores/useNexusStore';
 import type { PageId } from './types';
+import { detectMode, type NexusMode } from './visitor/detectMode';
+import VisitorPage from './visitor/VisitorPage';
 
 const OverviewPage = lazy(() => import('./pages/OverviewPage'));
 const HardwarePage = lazy(() => import('./pages/HardwarePage'));
@@ -130,6 +132,21 @@ function AccessGate() {
   );
 }
 
+function BootSplash() {
+  return (
+    <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-void px-6 text-center">
+      <div className="relative flex h-14 w-14 items-center justify-center">
+        <span className="absolute inset-0 animate-ping rounded-full border border-accent/25" />
+        <span className="absolute inset-2 rounded-full border border-cyan/20" />
+        <span className="h-2 w-2 rounded-full bg-accent shadow-[0_0_18px_rgba(101,255,181,0.8)]" />
+      </div>
+      <div className="font-mono text-[10px] uppercase tracking-[0.24em] text-accent/80">Initializing local intelligence</div>
+      <div className="text-[12px] text-dim">Connecting to the NEXUS backend and Desktop Agent…</div>
+      <div className="mt-1 h-px w-44 bg-gradient-to-r from-transparent via-accent/40 to-transparent" />
+    </div>
+  );
+}
+
 export default function App() {
   const page = useHashRoute();
   const ready = useNexusStore((s) => s.ready);
@@ -138,10 +155,20 @@ export default function App() {
   const readOnly = useNexusStore((s) => s.readOnly);
   const bootstrap = useNexusStore((s) => s.bootstrap);
   const settings = useNexusStore((s) => s.settings);
+  const [mode, setMode] = useState<NexusMode | null>(null);
+  const [ownerView, setOwnerView] = useState(() => window.location.hash.startsWith('#/owner'));
 
   useEffect(() => {
-    void bootstrap();
-  }, [bootstrap]);
+    let cancelled = false;
+    void detectMode().then((detected) => {
+      if (!cancelled) setMode(detected);
+    });
+    return () => { cancelled = true; };
+  }, []);
+
+  useEffect(() => {
+    if (mode === 'local' || (mode === 'public' && ownerView)) void bootstrap();
+  }, [mode, ownerView, bootstrap]);
 
   useEffect(() => {
     if (ready && !needKey && !bootError) startSocket();
@@ -154,19 +181,20 @@ export default function App() {
     root.classList.toggle('motion-low', settings.animation_intensity === 'low');
   }, [settings]);
 
-  if (!ready) {
+  if (mode === null) {
+    return <BootSplash />;
+  }
+
+  if (!ownerView && (mode === 'public' || mode === 'selfscan')) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-void px-6 text-center">
-        <div className="relative flex h-14 w-14 items-center justify-center">
-          <span className="absolute inset-0 animate-ping rounded-full border border-accent/25" />
-          <span className="absolute inset-2 rounded-full border border-cyan/20" />
-          <span className="h-2 w-2 rounded-full bg-accent shadow-[0_0_18px_rgba(101,255,181,0.8)]" />
-        </div>
-        <div className="font-mono text-[10px] uppercase tracking-[0.24em] text-accent/80">Initializing local intelligence</div>
-        <div className="text-[12px] text-dim">Connecting to the NEXUS backend and Desktop Agent…</div>
-        <div className="mt-1 h-px w-44 bg-gradient-to-r from-transparent via-accent/40 to-transparent" />
-      </div>
+      <VisitorPage
+        onOwnerView={mode === 'public' ? () => { window.location.hash = '#/owner'; setOwnerView(true); } : undefined}
+      />
     );
+  }
+
+  if (!ready) {
+    return <BootSplash />;
   }
 
   if (needKey) {

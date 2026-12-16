@@ -14,7 +14,8 @@ NEXUS controls parts of Windows. It is built to keep that control narrow, local,
 
 NEXUS stays local by default. `scripts\share-public.ps1` starts the backend with `NEXUS_PUBLIC_MODE=1` and opens a Cloudflare Tunnel, so other people can view the readings.
 
-- A shared access key (`NEXUS_ACCESS_KEY`, stored in `.nexus_access_key`) is required on every `/api` call and on the `/ws` socket.
+- The public link first shows a self-scan page. That page reads the visitor's own device with browser APIs on the visitor's computer. It sends and receives no NEXUS data, so it needs no key.
+- A shared access key (`NEXUS_ACCESS_KEY`, stored in `.nexus_access_key`) is required on every `/api` call and on the `/ws` socket. A visitor clicks **Shared computer** to enter it.
 - In public mode the gate accepts GET only. Control, launcher, settings, and data clearing return 403.
 - The key is compared with a constant-time check.
 - The tunnel is an outbound connection from this computer. No inbound port is opened on the router.

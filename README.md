@@ -168,6 +168,9 @@ NEXUS reads real hardware, so the data must come from a running computer. A stat
 
 How the public mode works:
 
+- The public link opens a self-scan page. Each visitor sees the components of **their own** device, read by their browser on that device. This page needs no key and sends no data anywhere.
+- The browser can read the core count, a rounded memory value, the graphics adapter name, the display, the battery status, and network hints. Missing values stay marked as unavailable.
+- A visitor who needs the shared computer clicks **Shared computer** and enters the access key.
 - The backend starts with `NEXUS_PUBLIC_MODE=1` and a shared `NEXUS_ACCESS_KEY` from `.nexus_access_key`.
 - Every `/api` call needs the key. The browser asks for it once and keeps it in local storage.
 - GET requests are allowed, so all readings and the PDF report work.
@@ -175,6 +178,7 @@ How the public mode works:
 - The key is a random value in `.nexus_access_key`. It is not committed to Git.
 - Quick tunnels get a new random link on every start, and the link stops when `cloudflared` stops. For a stable address, create a named tunnel in your Cloudflare account with your own domain.
 - Stop the tunnel with `Get-Process cloudflared | Stop-Process`.
+- The same frontend build also works on a static host such as Cloudflare Pages. With no backend, the site shows only the self-scan page.
 
 ## What NEXUS cannot detect
 
