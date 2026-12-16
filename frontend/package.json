@@ -10,9 +10,9 @@
     "preview": "vite preview --host 127.0.0.1 --port 4173"
   },
   "dependencies": {
-    "@fontsource/inter": "5.1.0",
-    "@fontsource/jetbrains-mono": "5.1.0",
-    "@fontsource/space-grotesk": "5.1.0",
+    "@fontsource/exo-2": "5.1.0",
+    "@fontsource/ibm-plex-mono": "5.1.0",
+    "@fontsource/orbitron": "5.1.0",
     "@react-three/drei": "9.117.3",
     "@react-three/fiber": "8.17.10",
     "lucide-react": "0.460.0",

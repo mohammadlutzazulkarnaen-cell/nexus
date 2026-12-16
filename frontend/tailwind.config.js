@@ -14,9 +14,9 @@ export default {
         dim: '#8B98A9',
       },
       fontFamily: {
-        sans: ['Inter', 'Segoe UI', 'system-ui', 'sans-serif'],
-        display: ['"Space Grotesk"', 'Inter', 'Segoe UI', 'sans-serif'],
-        mono: ['"JetBrains Mono"', 'Consolas', 'monospace'],
+        sans: ['"Exo 2"', 'Segoe UI', 'system-ui', 'sans-serif'],
+        display: ['Orbitron', '"Exo 2"', 'Segoe UI', 'sans-serif'],
+        mono: ['"IBM Plex Mono"', 'Consolas', 'monospace'],
       },
       boxShadow: {
         panel: '0 24px 60px -30px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.035)',

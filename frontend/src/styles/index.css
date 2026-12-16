@@ -36,7 +36,7 @@
     min-height: 100vh;
     background: #080a0d;
     color: #e5eaf0;
-    font-family: Inter, 'Segoe UI', system-ui, sans-serif;
+    font-family: 'Exo 2', 'Segoe UI', system-ui, sans-serif;
     font-size: 14px;
     line-height: 1.5;
     overflow-x: hidden;
@@ -75,11 +75,14 @@
     outline-offset: 2px;
   }
   h1, h2, h3, h4 {
-    font-family: 'Space Grotesk', Inter, 'Segoe UI', sans-serif;
-    letter-spacing: -0.02em;
+    font-family: Orbitron, 'Exo 2', 'Segoe UI', sans-serif;
+    letter-spacing: 0.01em;
+    font-weight: 600;
   }
   code, .font-mono {
+    font-family: 'IBM Plex Mono', Consolas, monospace;
     font-variant-ligatures: none;
+    font-variant-numeric: tabular-nums;
   }
 }
 
@@ -106,7 +109,7 @@
     background-color: rgba(255, 255, 255, 0.02);
   }
   .label {
-    font-family: 'JetBrains Mono', Consolas, monospace;
+    font-family: 'IBM Plex Mono', Consolas, monospace;
     font-size: 10px;
     letter-spacing: 0.2em;
     text-transform: uppercase;
@@ -114,7 +117,7 @@
     line-height: 1.4;
   }
   .eyebrow {
-    font-family: 'JetBrains Mono', Consolas, monospace;
+    font-family: 'IBM Plex Mono', Consolas, monospace;
     font-size: 10px;
     letter-spacing: 0.22em;
     text-transform: uppercase;
@@ -224,7 +227,8 @@
     border: 1px solid rgba(255, 255, 255, 0.08);
     background: rgba(255, 255, 255, 0.03);
     padding: 4px 9px;
-    font-family: 'JetBrains Mono', Consolas, monospace;
+    font-family: 'IBM Plex Mono', Consolas, monospace;
+    font-variant-numeric: tabular-nums;
     font-size: 10px;
     letter-spacing: 0.08em;
     color: #a9b4c2;
@@ -316,7 +320,13 @@
 }
 
 .recharts-wrapper text {
-  font-family: 'JetBrains Mono', Consolas, monospace;
+  font-family: 'IBM Plex Mono', Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.font-tech {
+  font-family: 'IBM Plex Mono', Consolas, monospace;
+  font-variant-numeric: tabular-nums;
 }
 
 .recharts-cartesian-axis-tick-value {

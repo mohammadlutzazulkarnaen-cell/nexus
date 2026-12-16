@@ -149,8 +149,8 @@ export default function Layout({ page, children }: { page: PageId; children: Rea
           </div>
 
           <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 select-none text-center">
-            <div style={{ fontSize: '14px', opacity: 0.3, fontWeight: 500 }} className="whitespace-nowrap leading-tight text-ink">Nexus</div>
-            <div style={{ fontSize: '12px', opacity: 0.3, fontWeight: 400 }} className="whitespace-nowrap leading-tight text-ink">by Mohammad Lutza Zulkarnaen</div>
+            <div style={{ fontSize: '14px', opacity: 0.3, fontWeight: 500, fontFamily: "'Exo 2', system-ui, sans-serif" }} className="whitespace-nowrap leading-tight text-ink">Nexus</div>
+            <div style={{ fontSize: '12px', opacity: 0.3, fontWeight: 400, fontFamily: "'Exo 2', system-ui, sans-serif" }} className="whitespace-nowrap leading-tight text-ink">by Mohammad Lutza Zulkarnaen</div>
           </div>
 
           <div className="flex items-center gap-2">
